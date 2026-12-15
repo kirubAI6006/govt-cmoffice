@@ -300,3 +300,268 @@ npm run build
 2. **[02. System Architecture & API Specification](docs/02_SYSTEM_ARCHITECTURE_AND_API.md)**: Four-dimensional relational schema, 8 AI agent tools, ETL pipelines, and REST endpoints.
 3. **[03. Ministers & Officials Operational Playbook](docs/03_MINISTERS_AND_OFFICIALS_PLAYBOOK.md)**: Role-based scenarios, bilingual query cheat-sheets, UI screenshots, and 1-click execution workflows.
 4. **[04. Deployment & Operational Runbook](docs/04_DEPLOYMENT_AND_RUNBOOK.md)**: Local dev setup, Docker, Kubernetes manifests, CI/CD pipelines, and observability.
+
+---
+
+<!-- STANDARDIZED_README_V1 -->
+
+## Standardized Architecture & Project Overview
+
+### Tech Stack by Category
+| Category | Technologies & Libraries | Purpose |
+|---|---|---|
+| **Frontend Core** | react, vite, typescript | Interactive client application |
+| **UI, Styling & Charts** | tailwindcss, lucide-react | Responsive views, icons, and visualizations |
+| **State, Routing & Validation** | zustand, zod | Client state, routing, and schema validation |
+| **Backend API** | fastapi, uvicorn, pydantic, httpx | REST/async API services and validation |
+| **Database & Cache** | sqlalchemy, alembic, asyncpg, pgvector, redis, psycopg | Persistence, migrations, and caching |
+| **AI & Agents** | langgraph, langchain, anthropic, openai, google-genai | LLM orchestration and multi-agent workflows |
+| **DevOps & CI/CD** | deploy.yml | Automated build, test, and deployment |
+
+### UI Skeleton & Layout Architecture
+### Desktop & Workspace Skeleton
+```text
++--------------------+-------------------------------------------------------------+
+| SIDEBAR NAV        | HEADER: [ Search ] [ Filter ] [ Status ] [ Theme ]          |
+|                    +-------------------------------------------------------------+
+|  • Overview         |
+|  • Explorer         |
+|  • Analytics        |
+|  • Settings         |
+|                    |  MAIN WORKSPACE (vetri-tncm-aios)                               |
+|                    |  • Summary KPIs & Domain Controls                           |
+|                    |  • Interactive Cards / Tables / Visuals                     |
+|                    |  • Backend / Data: Core Data & Workflows                  |
++--------------------+-------------------------------------------------------------+
+```
+
+### Project, File & Folder Structure
+```text
+vetri-tncm-aios/
+├── .github/
+│   └── workflows/
+│       └── deploy.yml
+├── agents/
+│   ├── app/
+│   │   ├── graphs/
+│   │   ├── tools/
+│   │   ├── main.py
+│   │   └── state.py
+│   └── requirements.txt
+├── app/
+│   ├── api/
+│   │   ├── audit/
+│   │   └── contacts/
+│   └── contacts/
+│       ├── error.tsx
+│       ├── loading.tsx
+│       └── page.tsx
+├── backend/
+│   ├── app/
+│   │   ├── agent/
+│   │   ├── api/
+│   │   ├── core/
+│   │   ├── db/
+│   │   ├── ingestion/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   └── main.py
+│   ├── tests/
+│   │   ├── test_cmo_agent_tools.py
+│   │   ├── test_executive_intelligence.py
+│   │   └── test_ingestion.py
+│   ├── Dockerfile
+│   └── requirements.txt
+├── components/
+│   └── contacts/
+│       ├── CategoryTabs.tsx
+│       ├── ContactCard.tsx
+│       ├── ContactDetailSheet.tsx
+│       ├── ContactDirectoryPage.tsx
+│       ├── DataQualityBanner.tsx
+│       ├── EmptyState.tsx
+│       ├── ExportMenu.tsx
+│       ├── FilterSidebar.tsx
+│       ├── GlobalSearchBar.tsx
+│       ├── QuickContactsSheet.tsx
+│       └── VerificationBadge.tsx
+├── data/
+│   ├── cache_raw/
+│   │   ├── all_hod.html
+│   │   ├── all_undertakings.html
+│   │   ├── assembly_17.html
+│   │   ├── ceo.html
+│   │   ├── chief_justice.html
+│   │   ├── cs.html
+│   │   ├── district_collectors.html
+│   │   ├── governor.html
+│   │   ├── governor_details.html
+│   │   ├── guest_houses.html
+│   │   ├── helpdesk.html
+│   │   ├── master.html
+│   │   ├── ministers.html
+│   │   ├── secretariat_depts.html
+│   │   ├── secretaries.html
+│   │   ├── tnhouse_delhi.html
+│   │   └── vigilance.html
+│   ├── contacts/
+│   │   ├── chief_secretary.json
+│   │   ├── cm_office.json
+│   │   ├── constitutional.json
+│   │   ├── department_heads.json
+│   │   ├── district_collectors.json
+│   │   ├── dro.json
+│   │   ├── governor_staff.json
+│   │   ├── ias.json
+│   │   ├── ifos.json
+│   │   ├── ips.json
+│   │   ├── ministers.json
+│   │   ├── mlas.json
+│   │   ├── municipal.json
+│   │   ├── other.json
+│   │   ├── rajya_sabha_mps.json
+│   │   └── ... (4 more items)
+│   ├── government-directory/
+│   │   ├── cm_office.json
+│   │   ├── constitutional.json
+│   │   ├── district-collectors.json
+│   │   ├── governor_staff.json
+│   │   ├── heads-of-departments.json
+│   │   ├── ministers.json
+│   │   ├── mlas.json
+│   │   ├── rajya-sabha-mps.json
+│   │   ├── secretariat.json
+│   │   ├── sources.json
+│   │   ├── state-leadership.json
+│   │   └── undertakings.json
+│   └── tracking/
+│       ├── feature-tracker.json
+│       ├── tracker-schema.json
+│       └── verification-history.json
+├── demo/
+│   ├── assets/
+│   │   ├── index-D6OgFWHZ.css
+│   │   ├── index-DBo4Wsrb.js
+│   │   ├── vendor-charts-BV-8NQ1g.js
+│   │   ├── vendor-icons-Dq0vajXe.js
+│   │   └── vendor-react-Bhi64ygE.js
+│   ├── 404.html
+│   └── index.html
+├── docs/
+│   ├── audit/
+│   │   ├── data/
+│   │   ├── 00-executive-summary.md
+│   │   ├── 01-repository-baseline.md
+│   │   ├── 02-complete-feature-inventory.md
+│   │   ├── 03-business-capability-map.md
+│   │   ├── 04-government-process-audit.md
+│   │   ├── 05-frontend-code-review.md
+│   │   ├── 06-backend-code-review.md
+│   │   ├── 07-duplication-analysis.md
+│   │   ├── 08-current-architecture.md
+│   │   ├── 09-target-architecture.md
+│   │   ├── 10-data-quality-audit.md
+│   │   ├── 11-ai-agent-audit.md
+│   │   ├── 12-security-iam-audit.md
+│   │   ├── 13-ux-accessibility-audit.md
+│   │   └── ... (9 more items)
+│   ├── government-directory/
+│   │   ├── category-coverage.md
+│   │   ├── conflicting-records.md
+│   │   ├── data-verification-report.md
+│   │   ├── missing-contacts.md
+│   │   └── source-inventory.md
+│   ├── project-tracker/
+│   │   ├── AI_EVALUATION_REPORT.md
+│   │   ├── AUDIT_REPORT.md
+│   │   ├── CHANGELOG.md
+│   │   ├── DATA_QUALITY_REPORT.md
+│   │   ├── DATA_SOURCE_REGISTER.md
+│   │   ├── DEFECT_REGISTER.md
+│   │   ├── FEATURE_AUDIT_REPORT.md
+│   │   ├── GOVERNMENT_DIRECTORY_AUDIT.md
+│   │   ├── IMPLEMENTATION_ROADMAP.md
+│   │   ├── MASTER_FEATURE_TRACKER.md
+│   │   ├── README.md
+│   │   └── RELEASE_READINESS.md
+│   ├── responsive-audit/
+│   │   ├── accessibility-report.md
+│   │   ├── component-inventory.md
+│   │   ├── design-system-review.md
+│   │   ├── feature-preservation-report.md
+│   │   ├── final-qa-report.md
+│   │   ├── responsive-defects.md
+│   │   ├── route-inventory.md
+│   │   ├── viewport-test-matrix.md
+│   │   └── visual-regression-report.md
+│   ├── screenshots/
+│   │   ├── 01_cm_executive_workspace.png
+│   │   ├── 02_enterprise_grm_directory.png
+│   │   ├── 03_grm_21tier_org_chart.png
+│   │   ├── 03_official_calendar_appointments.png
+│   │   ├── 04_ai_meeting_relationship_intel.png
+│   │   └── 05_official_calendar_appointments.png
+│   ├── 01_EXECUTIVE_SUMMARY_AND_CRITIQUE.md
+│   ├── 02_SYSTEM_ARCHITECTURE_AND_API.md
+│   ├── 03_MINISTERS_AND_OFFICIALS_PLAYBOOK.md
+│   ├── 04_DEPLOYMENT_AND_RUNBOOK.md
+│   └── DIRECTORY_DEFECT_AUDIT_REPORT.md
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── data/
+│   │   ├── services/
+│   │   ├── stores/
+│   │   ├── types/
+│   │   ├── App.tsx
+│   │   ├── index.css
+│   │   └── main.tsx
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── tsconfig.tsbuildinfo
+│   └── vite.config.ts
+├── infra/
+│   └── docker/
+│       └── docker-compose.yml
+├── lib/
+│   └── contacts/
+│       ├── export.ts
+│       ├── filter.ts
+│       ├── loader.ts
+│       ├── permissions.ts
+│       └── useAuth.ts
+├── scripts/
+│   ├── tracker/
+│   │   ├── generate-reports.py
+│   │   ├── validate-tracker.py
+│   │   └── verify-evidence.py
+│   ├── build_audit_docs.py
+│   ├── capture_docs_screenshots.js
+│   ├── capture_screenshots.py
+│   ├── extract_canonical_datasets.py
+│   ├── fetch_and_parse_directory.py
+│   ├── generate_audit_data.py
+│   ├── generate_audit_markdown_part1.py
+│   ├── generate_audit_markdown_part2.py
+│   ├── generate_audit_markdown_part3.py
+│   ├── generate_audit_markdown_part4.py
+│   ├── generate_audit_markdown_part5.py
+│   ├── generate_special_categories.py
+│   ├── generate_tracker.py
+│   ├── inspect_subpages.py
+│   └── parse_official_html.py
+├── tests/
+│   └── e2e/
+│       └── contacts.spec.ts
+├── types/
+│   ├── contacts.ts
+│   └── next.d.ts
+├── .env.example
+└── ... (6 more items)
+```
+
+### Source & Repository Reference
+- **Repository:** https://github.com/kiru6006/govt-cmoffice
