@@ -52,12 +52,28 @@ const getSavedSidebar = (): boolean => {
   return false;
 };
 
+export const getRouteFromLocation = (): string => {
+  const hashRoute = window.location.hash.replace(/^#\/?/, '').trim();
+  if (hashRoute) return hashRoute;
+
+  const pathRoute = window.location.pathname
+    .replace(/^\/+|\/+$/g, '')
+    .replace(/^index\.html$/i, '')
+    .trim();
+
+  // Only treat single-segment app routes as direct paths (avoids breaking GitHub Pages repo subpaths)
+  if (pathRoute && !pathRoute.includes('/')) {
+    return pathRoute;
+  }
+  return 'cm-command';
+};
+
 export const useAuthStore = create<AuthState>((set) => ({
   user: DEFAULT_USER,
   token: 'mock-initial-session-token-2026',
   language: getSavedLanguage(),
   activeRole: 'CHIEF_MINISTER',
-  currentRoute: window.location.hash.replace(/^#\/?/, '') || 'cm-command',
+  currentRoute: getRouteFromLocation(),
   sidebarCollapsed: getSavedSidebar(),
   setLanguage: (lang) => {
     try {
@@ -86,8 +102,22 @@ export const useAuthStore = create<AuthState>((set) => ({
     }));
   },
   setCurrentRoute: (route) => {
-    const clean = route.replace(/^#\/?/, '');
-    window.location.hash = `#${clean}`;
+    const clean = route.replace(/^[#/]+/, '').trim() || 'cm-command';
+    try {
+      const isRootHosted =
+        window.location.protocol.startsWith('http') &&
+        !window.location.pathname.slice(1).includes('/');
+      if (isRootHosted) {
+        const targetPath = clean === 'cm-command' ? '/' : `/${clean}`;
+        if (window.location.pathname !== targetPath) {
+          window.history.pushState(null, '', targetPath);
+        }
+      } else {
+        window.location.hash = `#${clean}`;
+      }
+    } catch {
+      window.location.hash = `#${clean}`;
+    }
     set({ currentRoute: clean });
   },
   toggleSidebar: () => {

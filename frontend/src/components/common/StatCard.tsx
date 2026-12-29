@@ -16,34 +16,29 @@ export interface StatCardProps {
 
 const VARIANT_STYLES = {
   default: {
-    border: 'border-slate-800',
-    bg: 'bg-slate-900/60',
-    iconBg: 'bg-slate-800 text-slate-300',
-    valueText: 'text-white'
+    topRule: 'border-t-[#132620]',
+    iconColor: 'text-[#4A5159]',
+    valueText: 'text-[#17191C]'
   },
   amber: {
-    border: 'border-amber-500/20',
-    bg: 'bg-gradient-to-br from-slate-900 via-amber-950/20 to-slate-900',
-    iconBg: 'bg-amber-500/10 text-amber-400',
-    valueText: 'text-amber-300'
+    topRule: 'border-t-[#A66E1A]',
+    iconColor: 'text-[#A66E1A]',
+    valueText: 'text-[#8C5810]'
   },
   emerald: {
-    border: 'border-emerald-500/20',
-    bg: 'bg-gradient-to-br from-slate-900 via-emerald-950/20 to-slate-900',
-    iconBg: 'bg-emerald-500/10 text-emerald-400',
-    valueText: 'text-emerald-300'
+    topRule: 'border-t-[#184E3B]',
+    iconColor: 'text-[#184E3B]',
+    valueText: 'text-[#184E3B]'
   },
   cyan: {
-    border: 'border-cyan-500/20',
-    bg: 'bg-gradient-to-br from-slate-900 via-cyan-950/20 to-slate-900',
-    iconBg: 'bg-cyan-500/10 text-cyan-400',
-    valueText: 'text-cyan-300'
+    topRule: 'border-t-[#1E3A5F]',
+    iconColor: 'text-[#1E3A5F]',
+    valueText: 'text-[#1E3A5F]'
   },
   rose: {
-    border: 'border-rose-500/20',
-    bg: 'bg-gradient-to-br from-slate-900 via-rose-950/20 to-slate-900',
-    iconBg: 'bg-rose-500/10 text-rose-400',
-    valueText: 'text-rose-300'
+    topRule: 'border-t-[#9F2B2B]',
+    iconColor: 'text-[#9F2B2B]',
+    valueText: 'text-[#9F2B2B]'
   }
 };
 
@@ -59,23 +54,27 @@ export const StatCard: React.FC<StatCardProps> = ({
   const styles = VARIANT_STYLES[variant] || VARIANT_STYLES.default;
 
   return (
-    <div className={`rounded-2xl border p-4 sm:p-5 transition-all ${styles.border} ${styles.bg} ${className}`}>
-      <div className="flex items-center justify-between">
-        <span className="text-xs uppercase font-bold tracking-wider text-slate-400">{label}</span>
-        {Icon && (
-          <div className={`p-2 rounded-xl ${styles.iconBg}`}>
-            <Icon className="w-4 h-4" />
-          </div>
-        )}
+    <div
+      className={`rounded bg-[#FFFDF9] border border-[#DDD7C8] border-t-2 ${styles.topRule} p-4 sm:p-5 ${className}`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] uppercase font-semibold tracking-[0.08em] text-[#666E77]">
+          {label}
+        </span>
+        {Icon && <Icon className={`w-4 h-4 shrink-0 ${styles.iconColor}`} />}
       </div>
-      <div className={`mt-2 font-extrabold text-xl sm:text-2xl font-mono ${styles.valueText}`}>
+      <div className={`mt-2 font-mono font-semibold text-xl sm:text-2xl tracking-tight ${styles.valueText}`}>
         {value}
       </div>
       {(subValue || trend) && (
-        <div className="mt-1 flex items-center gap-2 text-xs text-slate-400">
+        <div className="mt-1.5 flex items-center gap-2 text-xs text-[#4A5159]">
           {subValue && <span>{subValue}</span>}
           {trend && (
-            <span className={`font-mono font-bold ${trend.isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
+            <span
+              className={`font-mono font-semibold ${
+                trend.isPositive ? 'text-[#184E3B]' : 'text-[#9F2B2B]'
+              }`}
+            >
               {trend.value}
             </span>
           )}
@@ -84,4 +83,3 @@ export const StatCard: React.FC<StatCardProps> = ({
     </div>
   );
 };
-

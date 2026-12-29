@@ -2,55 +2,47 @@ import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '../stores/authStore';
 import {
   LayoutDashboard,
-  Sparkles,
-  FileCheck2,
-  Bot,
-  Calendar,
   CheckCircle2,
-  Building2,
-  Layers,
-  MapPin,
-  Share2,
-  IndianRupee,
-  TrendingUp,
-  ShieldAlert,
-  Briefcase,
-  Award,
-  Hammer,
-  HeartHandshake,
-  Shield,
-  Users,
+  Calendar,
   MessagesSquare,
-  BookOpen,
-  RefreshCw,
-  Lock,
-  ChevronDown,
-  ChevronRight,
-  Compass,
-  Menu,
-  ChevronLeft,
-  Search,
-  Scale,
-  Settings,
-  Flame,
-  FileText,
+  Building2,
+  MapPin,
+  Users,
+  Award,
+  IndianRupee,
+  ShieldAlert,
+  Hammer,
   Activity,
-  FolderGit2,
+  Shield,
+  BookOpen,
+  Compass,
+  Settings,
+  Lock,
+  Flame,
+  Terminal,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ChevronUp,
+  ChevronDown,
   X
 } from 'lucide-react';
 
-interface SidebarSection {
-  titleEn: string;
-  titleTa: string;
-  items: Array<{
-    id: string;
-    route: string;
-    labelEn: string;
-    labelTa: string;
-    icon: React.ComponentType<{ className?: string }>;
-    badge?: { count: number; color: 'red' | 'amber' | 'blue' | 'emerald' };
-    roles?: string[];
-  }>;
+interface NavItem {
+  id: string;
+  route: string;
+  matchRoutes?: string[];
+  labelEn: string;
+  labelTa: string;
+  icon: React.ComponentType<{ className?: string }>;
+  count?: number;
+  critical?: boolean;
+}
+
+interface NavGroup {
+  id: string;
+  labelEn: string;
+  labelTa: string;
+  items: NavItem[];
 }
 
 interface ExecutiveSidebarProps {
@@ -69,40 +61,19 @@ export const ExecutiveSidebar: React.FC<ExecutiveSidebarProps> = ({
     currentRoute,
     setCurrentRoute,
     sidebarCollapsed,
-    toggleSidebar,
-    activeRole
+    toggleSidebar
   } = useAuthStore();
   const isTa = language === 'ta';
 
-  // State for accordion sections
-  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
-    'EXECUTIVE OFFICE': true,
-    'GOVERNMENT INTELLIGENCE': true,
-    'PERFORMANCE & FINANCE': true,
-    'DELIVERY MONITORING': true,
-    'PEOPLE & COLLABORATION': true,
-    'INTELLIGENCE & KNOWLEDGE': false,
-    'EXPLORE PLATFORM': true,
-    'ADMINISTRATION': false
-  });
+  const [adminOpen, setAdminOpen] = useState(false);
 
-  const toggleSection = (sectionTitle: string) => {
-    setExpandedSections((prev) => ({
-      ...prev,
-      [sectionTitle]: !prev[sectionTitle]
-    }));
-  };
-
-  // Lock body scroll and listen for Escape key on mobile
   useEffect(() => {
     if (!mobileOpen) return;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onCloseMobile();
-      }
+      if (e.key === 'Escape') onCloseMobile();
     };
     window.addEventListener('keydown', handleKeyDown);
 
@@ -112,576 +83,417 @@ export const ExecutiveSidebar: React.FC<ExecutiveSidebarProps> = ({
     };
   }, [mobileOpen, onCloseMobile]);
 
-  const SECTIONS: SidebarSection[] = [
+  const NAV_GROUPS: NavGroup[] = [
     {
-      titleEn: "EXECUTIVE OFFICE",
-      titleTa: "தலைமை நிர்வாக அலுவலகம்",
+      id: 'executive',
+      labelEn: 'Executive Desk',
+      labelTa: 'தலைமை அலுவலகம்',
       items: [
         {
-          id: "cm-command",
-          route: "cm-command",
-          labelEn: "CM Command Center",
-          labelTa: "முதல்வர் கட்டளை மையம்",
+          id: 'cm-command',
+          route: 'cm-command',
+          matchRoutes: ['', 'cm-command', 'todays-briefing'],
+          labelEn: 'Dispatch Desk',
+          labelTa: 'முதல்வர் கட்டளை மையம்',
           icon: LayoutDashboard,
-          badge: { count: 15, color: 'red' }
+          count: 15,
+          critical: true
         },
         {
-          id: "todays-briefing",
-          route: "todays-briefing",
-          labelEn: "Today's Briefing",
-          labelTa: "இன்றைய தலைமைச் சுருக்கம்",
-          icon: Sparkles
-        },
-        {
-          id: "my-decisions",
-          route: "my-decisions",
-          labelEn: "My Decisions",
-          labelTa: "எனது முடிவுகள்",
-          icon: FileCheck2,
-          badge: { count: 7, color: 'amber' }
-        },
-        {
-          id: "copilot",
-          route: "copilot",
-          labelEn: "AI Executive Copilot",
-          labelTa: "முதல்வர் AI ஆலோசகர்",
-          icon: Bot
-        },
-        {
-          id: "calendar",
-          route: "calendar",
-          labelEn: "Meetings & Calendar",
-          labelTa: "கூட்டங்கள் & நாள்காட்டி",
-          icon: Calendar,
-          badge: { count: 4, color: 'blue' }
-        },
-        {
-          id: "action-tracker",
-          route: "action-tracker",
-          labelEn: "Executive Action Tracker",
-          labelTa: "செயல்பாட்டு கண்காணிப்பு",
+          id: 'action-tracker',
+          route: 'action-tracker',
+          matchRoutes: ['action-tracker', 'my-decisions', 'task-assignments'],
+          labelEn: 'Action Directives',
+          labelTa: 'செயல்பாட்டு கண்காணிப்பு',
           icon: CheckCircle2,
-          badge: { count: 3, color: 'red' }
+          count: 3,
+          critical: true
+        },
+        {
+          id: 'calendar',
+          route: 'calendar',
+          matchRoutes: ['calendar', 'review-meetings'],
+          labelEn: 'Calendar & Reviews',
+          labelTa: 'கூட்டங்கள் & நாள்காட்டி',
+          icon: Calendar
+        },
+        {
+          id: 'messages',
+          route: 'messages',
+          matchRoutes: ['messages'],
+          labelEn: 'Dispatches',
+          labelTa: 'செய்தித் தளம்',
+          icon: MessagesSquare,
+          count: 3
         }
       ]
     },
     {
-      titleEn: "GOVERNMENT INTELLIGENCE",
-      titleTa: "அரசு நுண்ணறிவு & கட்டமைப்பு",
+      id: 'state',
+      labelEn: 'State & Governance',
+      labelTa: 'அரசு & நிர்வாகம்',
       items: [
         {
-          id: "ministries",
-          route: "ministries",
-          labelEn: "Ministries",
-          labelTa: "அமைச்சரவை",
+          id: 'departments',
+          route: 'departments',
+          matchRoutes: ['ministries', 'departments', 'sub-departments'],
+          labelEn: 'Ministries & Depts',
+          labelTa: 'அமைச்சரவை & துறைகள்',
           icon: Building2
         },
         {
-          id: "departments",
-          route: "departments",
-          labelEn: "Departments",
-          labelTa: "அரசுத் துறைகள்",
-          icon: Layers
-        },
-        {
-          id: "sub-departments",
-          route: "sub-departments",
-          labelEn: "Sub-Departments",
-          labelTa: "துணைத் துறைகள்",
-          icon: FolderGit2
-        },
-        {
-          id: "districts",
-          route: "districts",
-          labelEn: "Districts",
-          labelTa: "மாவட்டங்கள்",
+          id: 'districts',
+          route: 'districts',
+          matchRoutes: ['districts', 'taluks', 'constituencies'],
+          labelEn: 'Districts',
+          labelTa: 'மாவட்டங்கள்',
           icon: MapPin,
-          badge: { count: 38, color: 'blue' }
+          count: 38
         },
         {
-          id: "taluks",
-          route: "taluks",
-          labelEn: "Taluks & Blocks",
-          labelTa: "வட்டங்கள் & ஒன்றியங்கள்",
-          icon: MapPin
+          id: 'directory',
+          route: 'directory',
+          matchRoutes: ['directory', 'ministers-mlas', 'civil-services', 'hierarchy', 'data-sync'],
+          labelEn: 'Officer Directory',
+          labelTa: 'அரசு அதிகாரிகள் அடைவு',
+          icon: Users
         },
         {
-          id: "constituencies",
-          route: "constituencies",
-          labelEn: "Constituencies",
-          labelTa: "சட்டமன்றத் தொகுதிகள்",
-          icon: LandmarkIcon
-        },
-        {
-          id: "hierarchy",
-          route: "hierarchy",
-          labelEn: "Government Hierarchy",
-          labelTa: "அரசு படிநிலை",
-          icon: Share2
+          id: 'schemes',
+          route: 'schemes',
+          matchRoutes: ['schemes'],
+          labelEn: 'Flagship Schemes',
+          labelTa: 'அரசு நலத்திட்டங்கள்',
+          icon: Award
         }
       ]
     },
     {
-      titleEn: "PERFORMANCE & FINANCE",
-      titleTa: "செயல்திறன் & நிதி மேலாண்மை",
+      id: 'finance-delivery',
+      labelEn: 'Finance & Delivery',
+      labelTa: 'நிதி & மக்கள் சேவை',
       items: [
         {
-          id: "revenue",
-          route: "revenue",
-          labelEn: "Revenue Intelligence",
-          labelTa: "வருவாய் நுண்ணறிவு",
+          id: 'revenue',
+          route: 'revenue',
+          matchRoutes: ['revenue', 'expenditure', 'budget', 'cost-optimization'],
+          labelEn: 'Revenue & Budget',
+          labelTa: 'வருவாய் & நிதி',
           icon: IndianRupee
         },
         {
-          id: "expenditure",
-          route: "expenditure",
-          labelEn: "Expenditure",
-          labelTa: "செலவினங்கள்",
-          icon: TrendingUp
-        },
-        {
-          id: "budget",
-          route: "budget",
-          labelEn: "Budget Utilization",
-          labelTa: "நிதிப் பயன்பாடு",
-          icon: Scale
-        },
-        {
-          id: "revenue-leakage",
-          route: "revenue-leakage",
-          labelEn: "Revenue Leakage",
-          labelTa: "வருவாய் கசிவு",
+          id: 'revenue-leakage',
+          route: 'revenue-leakage',
+          matchRoutes: ['revenue-leakage', 'fraud-audit', 'procurement', 'audit-findings'],
+          labelEn: 'Audits & Leakage',
+          labelTa: 'தணிக்கை & கசிவு',
           icon: ShieldAlert,
-          badge: { count: 4, color: 'red' }
+          count: 4,
+          critical: true
         },
         {
-          id: "cost-optimization",
-          route: "cost-optimization",
-          labelEn: "Cost Optimization",
-          labelTa: "செலவு உகப்பாக்கம்",
-          icon: TrendingUp
-        },
-        {
-          id: "procurement",
-          route: "procurement",
-          labelEn: "Procurement & Tenders",
-          labelTa: "ஒப்பந்தப் புள்ளிகள்",
-          icon: Briefcase
-        },
-        {
-          id: "audit-findings",
-          route: "audit-findings",
-          labelEn: "Audit Findings",
-          labelTa: "தணிக்கை முடிவுகள்",
-          icon: ShieldCheckIcon
-        }
-      ]
-    },
-    {
-      titleEn: "DELIVERY MONITORING",
-      titleTa: "திட்டங்கள் & மக்கள் சேவை வழங்கல்",
-      items: [
-        {
-          id: "projects",
-          route: "projects",
-          labelEn: "Projects",
-          labelTa: "முக்கியத் திட்டங்கள்",
+          id: 'projects',
+          route: 'projects',
+          matchRoutes: ['projects', 'infrastructure'],
+          labelEn: 'Projects & Infra',
+          labelTa: 'திட்டங்கள் & உட்கட்டமைப்பு',
           icon: Hammer
         },
         {
-          id: "schemes",
-          route: "schemes",
-          labelEn: "Schemes",
-          labelTa: "அரசு நலத்திட்டங்கள்",
-          icon: Award
-        },
-        {
-          id: "infrastructure",
-          route: "infrastructure",
-          labelEn: "Infrastructure",
-          labelTa: "உட்கட்டமைப்பு",
-          icon: Building2
-        },
-        {
-          id: "citizen-services",
-          route: "citizen-services",
-          labelEn: "Citizen Services",
-          labelTa: "மக்கள் சேவைகள்",
-          icon: HeartHandshake
-        },
-        {
-          id: "public-safety",
-          route: "public-safety",
-          labelEn: "Public Safety",
-          labelTa: "பொது பாதுகாப்பு & காவல்",
-          icon: Shield
-        },
-        {
-          id: "grievances",
-          route: "grievances",
-          labelEn: "Grievances",
-          labelTa: "மக்களின் குறைகள் (1100)",
+          id: 'grievances',
+          route: 'grievances',
+          matchRoutes: ['grievances', 'citizen-services'],
+          labelEn: 'Grievances (1100)',
+          labelTa: 'மக்கள் குறைகள் (1100)',
           icon: Activity
-        }
-      ]
-    },
-    {
-      titleEn: "PEOPLE & COLLABORATION",
-      titleTa: "மக்கள் & நிர்வாக ஒத்துழைப்பு",
-      items: [
-        {
-          id: "directory",
-          route: "directory",
-          labelEn: "Government Directory",
-          labelTa: "அரசு தொலைபேசி அடைவு",
-          icon: Users
         },
         {
-          id: "ministers-mlas",
-          route: "ministers-mlas",
-          labelEn: "Ministers & MLAs",
-          labelTa: "அமைச்சர்கள் & எம்.எல்.ஏக்கள்",
-          icon: Users
-        },
-        {
-          id: "civil-services",
-          route: "civil-services",
-          labelEn: "IAS / IPS / IFS / IRS",
-          labelTa: "அகில இந்திய பணிகள்",
+          id: 'public-safety',
+          route: 'public-safety',
+          matchRoutes: ['public-safety'],
+          labelEn: 'Public Safety',
+          labelTa: 'பொது பாதுகாப்பு',
           icon: Shield
-        },
-        {
-          id: "messages",
-          route: "messages",
-          labelEn: "Messages",
-          labelTa: "செய்தித் தளம்",
-          icon: MessagesSquare,
-          badge: { count: 3, color: 'emerald' }
-        },
-        {
-          id: "task-assignments",
-          route: "task-assignments",
-          labelEn: "Task Assignments",
-          labelTa: "பணி ஒதுக்கீடுகள்",
-          icon: CheckCircle2
-        },
-        {
-          id: "review-meetings",
-          route: "review-meetings",
-          labelEn: "Review Meetings",
-          labelTa: "ஆய்வுக் கூட்டங்கள்",
-          icon: Calendar
         }
       ]
     },
     {
-      titleEn: "INTELLIGENCE & KNOWLEDGE",
-      titleTa: "நுண்ணறிவு & அறிவு களஞ்சியம்",
+      id: 'archive',
+      labelEn: 'Archive',
+      labelTa: 'களஞ்சியம்',
       items: [
         {
-          id: "ai-agents",
-          route: "ai-agents",
-          labelEn: "AI Agents",
-          labelTa: "செயற்கை நுண்ணறிவு முகவர்கள்",
-          icon: Bot
-        },
-        {
-          id: "risk-intelligence",
-          route: "risk-intelligence",
-          labelEn: "Risk Intelligence",
-          labelTa: "இடர் பகுப்பாய்வு",
-          icon: Flame
-        },
-        {
-          id: "government-orders",
-          route: "government-orders",
-          labelEn: "Government Orders",
-          labelTa: "அரசாணைகள் (G.O.)",
-          icon: FileText
-        },
-        {
-          id: "policy-library",
-          route: "policy-library",
-          labelEn: "Policy & Scheme Library",
-          labelTa: "கொள்கை & திட்ட நூலகம்",
+          id: 'government-orders',
+          route: 'government-orders',
+          matchRoutes: ['knowledge', 'government-orders', 'policy-library', 'knowledge-search', 'data-sources'],
+          labelEn: 'Knowledge & G.O.s',
+          labelTa: 'அரசாணைகள் & கொள்கை',
           icon: BookOpen
         },
         {
-          id: "knowledge-search",
-          route: "knowledge-search",
-          labelEn: "Knowledge Search",
-          labelTa: "அறிவுசார் தேடல்",
-          icon: Search
-        },
-        {
-          id: "data-sources",
-          route: "data-sources",
-          labelEn: "Data Sources",
-          labelTa: "அரசு தரவு மூலங்கள்",
-          icon: RefreshCw
-        }
-      ]
-    },
-    {
-      titleEn: "EXPLORE PLATFORM",
-      titleTa: "தளத்தை ஆராய்க",
-      items: [
-        {
-          id: "explore",
-          route: "explore",
-          labelEn: "All Dashboards",
-          labelTa: "அனைத்து முகப்புத் தளங்கள்",
+          id: 'explore',
+          route: 'explore',
+          matchRoutes: ['explore'],
+          labelEn: 'All Modules',
+          labelTa: 'அனைத்து தொகுதிகள்',
           icon: Compass
-        }
-      ]
-    },
-    {
-      titleEn: "ADMINISTRATION",
-      titleTa: "நிர்வாக அமைப்புகள்",
-      items: [
-        {
-          id: "users-roles",
-          route: "users-roles",
-          labelEn: "Users & Roles",
-          labelTa: "பயனர்கள் & அதிகாரங்கள்",
-          icon: Users
-        },
-        {
-          id: "data-sync",
-          route: "data-sync",
-          labelEn: "Data Synchronization",
-          labelTa: "தரவு ஒத்திசைவு",
-          icon: RefreshCw
-        },
-        {
-          id: "audit-logs",
-          route: "audit-logs",
-          labelEn: "Audit Logs",
-          labelTa: "தணிக்கை பதிவுகள்",
-          icon: Lock
-        },
-        {
-          id: "settings",
-          route: "settings",
-          labelEn: "Settings",
-          labelTa: "அமைப்புகள்",
-          icon: Settings
         }
       ]
     }
   ];
 
+  const ADMIN_ITEMS: NavItem[] = [
+    { id: 'users-roles', route: 'users-roles', labelEn: 'Users & Roles', labelTa: 'பயனர்கள்', icon: Users },
+    { id: 'risk-intelligence', route: 'risk-intelligence', labelEn: 'Risk Assessment', labelTa: 'இடர் பகுப்பாய்வு', icon: Flame },
+    { id: 'ai-agents', route: 'ai-agents', labelEn: 'System Monitors', labelTa: 'கணினி முகவர்கள்', icon: Terminal },
+    { id: 'audit-logs', route: 'audit-logs', labelEn: 'Audit Logs', labelTa: 'தணிக்கை பதிவுகள்', icon: Lock },
+    { id: 'settings', route: 'settings', labelEn: 'Settings', labelTa: 'அமைப்புகள்', icon: Settings }
+  ];
+
+  const isAdminRouteActive = ADMIN_ITEMS.some((item) => item.route === currentRoute);
+
   const handleNavClick = (route: string) => {
-    if (route === 'copilot') {
-      onOpenCopilot();
-    } else {
-      setCurrentRoute(route);
-    }
-    if (mobileOpen) {
-      onCloseMobile();
-    }
+    setCurrentRoute(route);
+    if (mobileOpen) onCloseMobile();
   };
 
   return (
     <>
-      {/* Mobile Drawer Backdrop */}
       {mobileOpen && (
         <div
           onClick={onCloseMobile}
-          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden transition-opacity"
+          className="fixed inset-0 z-40 bg-[#17191C]/50 lg:hidden transition-opacity"
         />
       )}
 
-      {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-slate-950 border-r border-slate-800/80 transition-all duration-300 ease-in-out ${
-          sidebarCollapsed ? 'w-18' : 'w-72 max-w-[85vw]'
+        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-[#11221C] text-[#DCE5E0] border-r border-[#1E372E] transition-all duration-200 ease-out ${
+          sidebarCollapsed ? 'w-16' : 'w-64 max-w-[85vw]'
         } ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        {/* Brand Header */}
-        <div className="h-16 flex items-center justify-between px-3 sm:px-4 border-b border-slate-800/80 bg-slate-900/50">
+        {/* Top Crest & Collapse Control */}
+        <div className="h-14 flex items-center justify-between px-3.5 border-b border-[#1D352C] shrink-0">
           <button
             onClick={() => handleNavClick('cm-command')}
-            className="flex items-center gap-2.5 sm:gap-3 text-left overflow-hidden group cursor-pointer"
+            className="flex items-center gap-2.5 text-left overflow-hidden cursor-pointer group"
           >
-            <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500/20 via-slate-800 to-rose-900/40 border border-amber-500/40 shrink-0 group-hover:scale-105 transition-transform">
-              <span className="text-amber-400 font-extrabold text-base">வெ</span>
-            </div>
+            <svg
+              viewBox="0 0 28 28"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-7 h-7 shrink-0 text-[#D4A048]"
+              aria-hidden="true"
+            >
+              {/* Minimalist architectural Gopuram silhouette */}
+              <path
+                d="M14 3.5V6M11.5 6H16.5M10.5 6L9.5 10.5H18.5L17.5 6M8.5 10.5L7.5 15.5H20.5L19.5 10.5M6.5 15.5L5.5 21.5H22.5L21.5 15.5M4 21.5H24M12 21.5V17.5H16V21.5"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
             {!sidebarCollapsed && (
               <div className="truncate">
-                <div className="text-sm font-bold text-white tracking-tight flex items-center gap-1.5 truncate">
-                  <span>{isTa ? 'வெற்றி TN AI OS' : 'VETTRI TN AI OS'}</span>
+                <div className="font-editorial text-[15px] font-semibold text-[#FFFDF9] leading-tight tracking-tight truncate">
+                  {isTa ? 'தலைமைச் செயலகம்' : 'Fort St. George'}
                 </div>
-                <div className="text-[10px] text-amber-400 font-medium truncate">
-                  {isTa ? 'தலைமை நிர்வாக தளம்' : 'Executive AI Governance'}
+                <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#C8A96B] truncate">
+                  {isTa ? 'தமிழ்நாடு அரசு' : 'Tamil Nadu CMO'}
                 </div>
               </div>
             )}
           </button>
 
-          {/* Mobile Close Button */}
           {mobileOpen && (
             <button
               onClick={onCloseMobile}
               title="Close menu"
-              className="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              className="lg:hidden p-1.5 rounded text-[#8FA89E] hover:text-[#FFFDF9] hover:bg-[#1B342B] cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           )}
 
-          {/* Desktop Collapse Toggle */}
+          {!sidebarCollapsed && (
+            <button
+              onClick={toggleSidebar}
+              title="Collapse sidebar"
+              className="hidden lg:flex items-center justify-center w-7 h-7 rounded text-[#7F9A8F] hover:text-[#FFFDF9] hover:bg-[#1B342B] transition-colors cursor-pointer"
+            >
+              <PanelLeftClose className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Expand Button when Collapsed */}
+        {sidebarCollapsed && (
+          <div className="hidden lg:flex justify-center py-2 border-b border-[#1D352C]">
+            <button
+              onClick={toggleSidebar}
+              title="Expand sidebar"
+              className="w-8 h-8 rounded flex items-center justify-center text-[#8FA89E] hover:text-[#FFFDF9] hover:bg-[#1B342B] transition-colors cursor-pointer"
+            >
+              <PanelLeftOpen className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Streamlined Primary Navigation */}
+        <nav
+          aria-label="Primary Governance Navigation"
+          className="flex-1 overflow-y-auto px-2.5 py-4 space-y-5 no-scrollbar"
+        >
+          {NAV_GROUPS.map((group) => (
+            <div key={group.id} className="space-y-1">
+              {!sidebarCollapsed ? (
+                <div className="px-2.5 pb-1 text-[10px] font-mono font-semibold uppercase tracking-[0.12em] text-[#6E8A7F]">
+                  {isTa ? group.labelTa : group.labelEn}
+                </div>
+              ) : (
+                <div className="mx-2 my-1 h-px bg-[#1E372E]" />
+              )}
+
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const isActive = item.matchRoutes
+                    ? item.matchRoutes.includes(currentRoute)
+                    : currentRoute === item.route;
+                  const Icon = item.icon;
+
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => handleNavClick(item.route)}
+                      title={isTa ? item.labelTa : item.labelEn}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`relative w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[#1B362D] text-[#FFFDF9] font-medium'
+                          : 'text-[#A9BCB4] hover:bg-[#162C24] hover:text-[#F4F1EA] font-normal'
+                      } ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
+                    >
+                      {isActive && !sidebarCollapsed && (
+                        <span
+                          className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[#D4A048]"
+                          aria-hidden="true"
+                        />
+                      )}
+
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${
+                          isActive ? 'text-[#E3B261]' : 'text-[#738F84]'
+                        }`}
+                      />
+
+                      {!sidebarCollapsed && (
+                        <>
+                          <span className="truncate flex-1 text-left">
+                            {isTa ? item.labelTa : item.labelEn}
+                          </span>
+                          {item.count !== undefined && (
+                            <span
+                              className={`text-[11px] font-mono tabular-nums ${
+                                item.critical
+                                  ? 'text-[#E8A5A5] font-semibold'
+                                  : isActive
+                                  ? 'text-[#D8C59B]'
+                                  : 'text-[#718B80]'
+                              }`}
+                            >
+                              {item.count}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        {/* Pinned Bottom Rail: Briefing Desk + Collapsible Administration */}
+        <div className="border-t border-[#1D352C] bg-[#0E1D18] p-2.5 space-y-1 shrink-0">
+          {/* Expandable Admin Submenu */}
+          {(adminOpen || isAdminRouteActive) && !sidebarCollapsed && (
+            <div className="pb-1.5 mb-1.5 border-b border-[#1D352C] space-y-0.5">
+              {ADMIN_ITEMS.map((item) => {
+                const isActive = currentRoute === item.route;
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleNavClick(item.route)}
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-xs transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-[#1B362D] text-[#FFFDF9] font-medium'
+                        : 'text-[#8FA69D] hover:bg-[#162C24] hover:text-[#F4F1EA]'
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#E3B261]' : 'text-[#6A857A]'}`} />
+                    <span className="truncate">{isTa ? item.labelTa : item.labelEn}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Briefing Desk Quick Action */}
           <button
-            onClick={toggleSidebar}
-            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            onClick={() => {
+              onOpenCopilot();
+              if (mobileOpen) onCloseMobile();
+            }}
+            title={isTa ? 'முதல்வர் ஆய்வு மேசை (Ctrl+K)' : 'Briefing Desk (Ctrl+K)'}
+            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs font-medium text-[#E9DFC8] bg-[#172F27] hover:bg-[#1E3C32] border border-[#27493D] transition-colors cursor-pointer ${
+              sidebarCollapsed ? 'justify-center px-0' : ''
+            }`}
           >
-            {sidebarCollapsed ? (
-              <ChevronRight className="w-4 h-4" />
-            ) : (
-              <ChevronLeft className="w-4 h-4" />
+            <Terminal className="w-3.5 h-3.5 text-[#E3B261] shrink-0" />
+            {!sidebarCollapsed && (
+              <>
+                <span className="flex-1 text-left truncate">
+                  {isTa ? 'ஆய்வு மேசை' : 'Briefing Desk'}
+                </span>
+                <kbd className="font-mono text-[10px] text-[#9EB5AC]">⌘K</kbd>
+              </>
             )}
           </button>
-        </div>
 
-        {/* Navigation List */}
-        <div className="flex-1 overflow-y-auto px-2 py-3 space-y-4 scrollbar-thin">
-          {SECTIONS.map((section) => {
-            const isExpanded = expandedSections[section.titleEn] ?? true;
-            return (
-              <div key={section.titleEn} className="space-y-1">
-                {/* Section Header */}
-                {!sidebarCollapsed ? (
-                  <button
-                    onClick={() => toggleSection(section.titleEn)}
-                    className="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold tracking-wider text-slate-400 hover:text-slate-200 uppercase transition-colors"
-                  >
-                    <span>{isTa ? section.titleTa : section.titleEn}</span>
-                    <span className="text-slate-400">
-                      {isExpanded ? (
-                        <ChevronDown className="w-3.5 h-3.5" />
-                      ) : (
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      )}
-                    </span>
-                  </button>
-                ) : (
-                  <div className="h-2 border-b border-slate-900 my-1" />
-                )}
-
-                {/* Section Items */}
-                {(sidebarCollapsed || isExpanded) && (
-                  <div className="space-y-0.5">
-                    {section.items.map((item) => {
-                      const isActive =
-                        currentRoute === item.route ||
-                        (item.route === 'cm-command' && currentRoute === '');
-                      const Icon = item.icon;
-
-                      return (
-                        <button
-                          key={item.id}
-                          onClick={() => handleNavClick(item.route)}
-                          title={isTa ? item.labelTa : item.labelEn}
-                          className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all group cursor-pointer ${
-                            isActive
-                              ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30 shadow-sm'
-                              : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
-                          } ${sidebarCollapsed ? 'justify-center px-2' : ''}`}
-                        >
-                          <Icon
-                            className={`w-4 h-4 shrink-0 transition-transform ${
-                              isActive
-                                ? 'text-amber-400 scale-110'
-                                : 'text-slate-400 group-hover:text-slate-200'
-                            }`}
-                          />
-                          {!sidebarCollapsed && (
-                            <>
-                              <span className="truncate flex-1 text-left">
-                                {isTa ? item.labelTa : item.labelEn}
-                              </span>
-                              {item.badge && (
-                                <span
-                                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                                    item.badge.color === 'red'
-                                      ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
-                                      : item.badge.color === 'amber'
-                                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                                      : item.badge.color === 'emerald'
-                                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                                      : 'bg-blue-500/20 text-blue-300 border border-blue-500/40'
-                                  }`}
-                                >
-                                  {item.badge.count}
-                                </span>
-                              )}
-                            </>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Footer Quick Profile / Status */}
-        <div className="p-3 border-t border-slate-800/80 bg-slate-900/60">
-          <div className="flex items-center gap-2.5">
-            <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+          {/* Administration Toggle */}
+          <button
+            onClick={() => {
+              if (sidebarCollapsed) {
+                handleNavClick('settings');
+              } else {
+                setAdminOpen((prev) => !prev);
+              }
+            }}
+            title={isTa ? 'நிர்வாக அமைப்புகள்' : 'Administration'}
+            className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-xs text-[#8FA69D] hover:text-[#F4F1EA] hover:bg-[#162C24] transition-colors cursor-pointer ${
+              sidebarCollapsed ? 'justify-center px-0' : ''
+            }`}
+          >
+            <Settings className="w-3.5 h-3.5 text-[#6E8A7F] shrink-0" />
             {!sidebarCollapsed && (
-              <div className="text-[11px] text-slate-400 truncate">
-                <span className="text-emerald-400 font-semibold font-mono">LIVE </span>
-                <span>• State Portal Telemetry</span>
-              </div>
+              <>
+                <span className="flex-1 text-left truncate">
+                  {isTa ? 'நிர்வாக அமைப்புகள்' : 'Administration'}
+                </span>
+                {adminOpen || isAdminRouteActive ? (
+                  <ChevronDown className="w-3.5 h-3.5 text-[#6E8A7F]" />
+                ) : (
+                  <ChevronUp className="w-3.5 h-3.5 text-[#6E8A7F]" />
+                )}
+              </>
             )}
-          </div>
+          </button>
         </div>
       </aside>
     </>
   );
 };
-
-function LandmarkIcon(props: { className?: string }) {
-  return (
-    <svg
-      {...props}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      viewBox="0 0 24 24"
-    >
-      <line x1="3" y1="22" x2="21" y2="22" />
-      <line x1="6" y1="18" x2="6" y2="11" />
-      <line x1="10" y1="18" x2="10" y2="11" />
-      <line x1="14" y1="18" x2="14" y2="11" />
-      <line x1="18" y1="18" x2="18" y2="11" />
-      <polygon points="12 2 20 7 4 7" />
-    </svg>
-  );
-}
-
-function ShieldCheckIcon(props: { className?: string }) {
-  return (
-    <svg
-      {...props}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      viewBox="0 0 24 24"
-    >
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      <path d="m9 12 2 2 4-4" />
-    </svg>
-  );
-}
-

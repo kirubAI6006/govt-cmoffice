@@ -232,6 +232,25 @@ export function initDemoApiInterceptor() {
         });
       }
 
+      if (cleanUrl.includes('/api/v1/executive/revenue-analytics')) {
+        return new Response(
+          JSON.stringify({
+            fiscal_year: 'FY 2026-27',
+            total_collected_cr: 87280,
+            target_achievement_pct: 102.3,
+            monthly_data: [
+              { month: 'Apr', target_total_cr: 13500, commercial_tax_cr: 11200, stamp_duty_cr: 1650, excise_cr: 1050 },
+              { month: 'May', target_total_cr: 13800, commercial_tax_cr: 11450, stamp_duty_cr: 1720, excise_cr: 1080 },
+              { month: 'Jun', target_total_cr: 14200, commercial_tax_cr: 11800, stamp_duty_cr: 1810, excise_cr: 1120 },
+              { month: 'Jul', target_total_cr: 14400, commercial_tax_cr: 11600, stamp_duty_cr: 1790, excise_cr: 1100 },
+              { month: 'Aug', target_total_cr: 14600, commercial_tax_cr: 11950, stamp_duty_cr: 1880, excise_cr: 1150 },
+              { month: 'Sep', target_total_cr: 14800, commercial_tax_cr: 12200, stamp_duty_cr: 1950, excise_cr: 1180 }
+            ]
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
       if (cleanUrl.includes('/api/v1/executive/flagship-schemes')) {
         return new Response(JSON.stringify(MASTER_FLAGSHIP_SCHEMES), {
           status: 200,

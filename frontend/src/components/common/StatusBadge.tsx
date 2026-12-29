@@ -18,34 +18,34 @@ export interface StatusBadgeProps {
 
 const BADGE_STYLES: Record<StatusVariant, { bg: string; text: string; dot: string }> = {
   success: {
-    bg: 'bg-emerald-500/15 border-emerald-500/30',
-    text: 'text-emerald-300',
-    dot: 'bg-emerald-400'
+    bg: 'bg-[#EDF6F1] border-[#BBD9CA]',
+    text: 'text-[#184E3B]',
+    dot: 'bg-[#184E3B]'
   },
   warning: {
-    bg: 'bg-amber-500/15 border-amber-500/30',
-    text: 'text-amber-300',
-    dot: 'bg-amber-400'
+    bg: 'bg-[#FBF4E6] border-[#E5D2AE]',
+    text: 'text-[#8C5810]',
+    dot: 'bg-[#A66E1A]'
   },
   danger: {
-    bg: 'bg-rose-500/15 border-rose-500/30',
-    text: 'text-rose-300',
-    dot: 'bg-rose-400'
+    bg: 'bg-[#FCF0F0] border-[#E5BABA]',
+    text: 'text-[#9F2B2B]',
+    dot: 'bg-[#9F2B2B]'
   },
   info: {
-    bg: 'bg-cyan-500/15 border-cyan-500/30',
-    text: 'text-cyan-300',
-    dot: 'bg-cyan-400'
+    bg: 'bg-[#EFF4FA] border-[#C5D6E8]',
+    text: 'text-[#1E3A5F]',
+    dot: 'bg-[#1E3A5F]'
   },
   purple: {
-    bg: 'bg-purple-500/15 border-purple-500/30',
-    text: 'text-purple-300',
-    dot: 'bg-purple-400'
+    bg: 'bg-[#F5F0F9] border-[#D8C7E5]',
+    text: 'text-[#5B3775]',
+    dot: 'bg-[#5B3775]'
   },
   neutral: {
-    bg: 'bg-slate-800 border-slate-700',
-    text: 'text-slate-300',
-    dot: 'bg-slate-400'
+    bg: 'bg-[#EFECE3] border-[#D8D1C2]',
+    text: 'text-[#4A5159]',
+    dot: 'bg-[#666E77]'
   }
 };
 
@@ -61,11 +61,10 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full font-bold border uppercase tracking-wider ${sizeClasses} ${styles.bg} ${styles.text} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-sm font-mono font-semibold border uppercase tracking-wider ${sizeClasses} ${styles.bg} ${styles.text} ${className}`}
     >
       {dot && <span className={`w-1.5 h-1.5 rounded-full ${styles.dot}`} />}
       <span>{label}</span>
     </span>
   );
 };
-

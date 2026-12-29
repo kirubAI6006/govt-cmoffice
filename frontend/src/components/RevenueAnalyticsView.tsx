@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { useAuthStore } from '../stores/authStore';
-import { IndianRupee, TrendingUp, AlertTriangle, ArrowUpRight, ShieldAlert, BarChart3 } from 'lucide-react';
-import { StatCard } from './common';
+import { IndianRupee, TrendingUp, ShieldAlert, BarChart3 } from 'lucide-react';
+import { StatCard, PageHeader } from './common';
 
 export const RevenueAnalyticsView: React.FC = () => {
   const { language } = useAuthStore();
@@ -12,69 +12,86 @@ export const RevenueAnalyticsView: React.FC = () => {
     fetch('/api/v1/executive/revenue-analytics')
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
-        if (json) setData(json);
+        if (json && Array.isArray(json.monthly_data) && json.monthly_data.length > 0) {
+          setData(json);
+        }
       })
       .catch(() => {});
   }, []);
 
   const chartOption = {
     backgroundColor: 'transparent',
-    tooltip: { trigger: 'axis' },
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: '#FFFDF9',
+      borderColor: '#C5BDA9',
+      textStyle: { color: '#17191C', fontSize: 12, fontFamily: 'IBM Plex Sans' }
+    },
     legend: {
       data: ['Target Total', 'Commercial Tax', 'Stamp Duty & Regn', 'Excise'],
-      textStyle: { color: '#94a3b8', fontSize: 11 },
-      top: 0,
+      textStyle: { color: '#4A5159', fontSize: 11, fontFamily: 'IBM Plex Sans' },
+      top: 0
     },
     grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
     xAxis: {
       type: 'category',
-      data: data ? data.monthly_data.map((m: any) => m.month) : ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
-      axisLine: { lineStyle: { color: '#334155' } },
-      axisLabel: { color: '#94a3b8' },
+      data: Array.isArray(data?.monthly_data) ? data.monthly_data.map((m: any) => m.month) : ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
+      axisLine: { lineStyle: { color: '#C5BDA9' } },
+      axisLabel: { color: '#4A5159', fontFamily: 'IBM Plex Mono', fontSize: 11 }
     },
     yAxis: {
       type: 'value',
       name: '₹ Crores',
-      nameTextStyle: { color: '#94a3b8' },
-      axisLine: { lineStyle: { color: '#334155' } },
-      splitLine: { lineStyle: { color: '#1e293b' } },
-      axisLabel: { color: '#94a3b8' },
+      nameTextStyle: { color: '#666E77', fontSize: 11 },
+      axisLine: { lineStyle: { color: '#C5BDA9' } },
+      splitLine: { lineStyle: { color: '#EAE4D7' } },
+      axisLabel: { color: '#4A5159', fontFamily: 'IBM Plex Mono', fontSize: 11 }
     },
     series: [
       {
         name: 'Target Total',
         type: 'line',
-        data: data ? data.monthly_data.map((m: any) => m.target_total_cr) : [13500, 13800, 14200, 14400, 14600, 14800],
-        lineStyle: { color: '#f59e0b', width: 2, type: 'dashed' },
-        itemStyle: { color: '#f59e0b' },
+        data: Array.isArray(data?.monthly_data) ? data.monthly_data.map((m: any) => m.target_total_cr) : [13500, 13800, 14200, 14400, 14600, 14800],
+        lineStyle: { color: '#9F2B2B', width: 2, type: 'dashed' },
+        itemStyle: { color: '#9F2B2B' }
       },
       {
         name: 'Commercial Tax',
         type: 'bar',
         stack: 'total',
-        data: data ? data.monthly_data.map((m: any) => m.commercial_tax_cr) : [11200, 11450, 11800, 11600, 11950, 12200],
-        itemStyle: { color: '#3b82f6' },
+        data: Array.isArray(data?.monthly_data) ? data.monthly_data.map((m: any) => m.commercial_tax_cr) : [11200, 11450, 11800, 11600, 11950, 12200],
+        itemStyle: { color: '#132620' }
       },
       {
         name: 'Stamp Duty & Regn',
         type: 'bar',
         stack: 'total',
-        data: data ? data.monthly_data.map((m: any) => m.stamp_duty_cr) : [1650, 1720, 1810, 1790, 1880, 1950],
-        itemStyle: { color: '#10b981' },
+        data: Array.isArray(data?.monthly_data) ? data.monthly_data.map((m: any) => m.stamp_duty_cr) : [1650, 1720, 1810, 1790, 1880, 1950],
+        itemStyle: { color: '#A66E1A' }
       },
       {
         name: 'Excise',
         type: 'bar',
         stack: 'total',
-        data: data ? data.monthly_data.map((m: any) => m.excise_cr) : [1050, 1080, 1120, 1100, 1150, 1180],
-        itemStyle: { color: '#8b5cf6' },
-      },
-    ],
+        data: Array.isArray(data?.monthly_data) ? data.monthly_data.map((m: any) => m.excise_cr) : [1050, 1080, 1120, 1100, 1150, 1180],
+        itemStyle: { color: '#4A6B82' }
+      }
+    ]
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
-      {/* Top Telemetry KPI Cards */}
+    <div className="space-y-6">
+      <PageHeader
+        badgeText={language === 'ta' ? 'மாநில நிதித் துறை பதிவு' : 'State Treasury Ledger'}
+        title={language === 'ta' ? 'வருவாய் மற்றும் வரி வசூல் பகுப்பாய்வு' : 'State Own Tax Revenue & Fiscal Ledger'}
+        subtitle={
+          language === 'ta'
+            ? 'வணிக வரி, முத்திரைத்தாள் மற்றும் கலால் வரி வசூல் நிலவரம்.'
+            : 'Half-yearly State Own Tax Revenue (SOTR) performance against budgeted fiscal targets.'
+        }
+        icon={IndianRupee}
+      />
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label={language === 'ta' ? 'நடப்பு நிதி ஆண்டு வசூல்' : 'Total Revenue Collected (H1)'}
@@ -99,7 +116,7 @@ export const RevenueAnalyticsView: React.FC = () => {
           variant="cyan"
         />
         <StatCard
-          label={language === 'ta' ? 'AI கண்டறிந்த வரி கசிவு' : 'AI Flagged Revenue Leakage'}
+          label={language === 'ta' ? 'கண்டறியப்பட்ட வரி கசிவு' : 'Flagged Revenue Leakage'}
           value="₹60.7 Cr"
           subValue="2 Industrial Clusters under scrutiny"
           icon={ShieldAlert}
@@ -107,10 +124,9 @@ export const RevenueAnalyticsView: React.FC = () => {
         />
       </div>
 
-      {/* Main Chart + Top Districts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 glass-card rounded-2xl p-5 border border-slate-800 space-y-3">
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-8 dossier-card rounded p-5 space-y-3">
+          <h3 className="font-editorial text-base font-semibold text-[#17191C]">
             {language === 'ta' ? 'மாதாந்திர வரி வருவாய் பகுப்பாய்வு' : 'Monthly Tax Revenue Breakdown & Outlay'}
           </h3>
           <div className="h-72">
@@ -118,29 +134,29 @@ export const RevenueAnalyticsView: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-4 glass-card rounded-2xl p-5 border border-slate-800 space-y-3 flex flex-col justify-between">
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+        <div className="lg:col-span-4 dossier-card rounded p-5 space-y-3 flex flex-col justify-between">
+          <h3 className="font-editorial text-base font-semibold text-[#17191C]">
             {language === 'ta' ? 'முன்னணி வருவாய் மாவட்டங்கள்' : 'Top 5 Revenue Districts'}
           </h3>
-          <div className="space-y-3">
+          <div className="divide-y divide-[#EAE4D7]">
             {[
               { district: 'Chennai', code: 'CHE', collected: '₹28,450 Cr', targetPct: '106.2%' },
               { district: 'Coimbatore', code: 'CBE', collected: '₹14,200 Cr', targetPct: '105.1%' },
               { district: 'Kanchipuram', code: 'KAN', collected: '₹8,950 Cr', targetPct: '103.8%' },
               { district: 'Chengalpattu', code: 'CGL', collected: '₹8,420 Cr', targetPct: '104.5%' },
-              { district: 'Salem', code: 'SLM', collected: '₹6,120 Cr', targetPct: '101.4%' },
+              { district: 'Salem', code: 'SLM', collected: '₹6,120 Cr', targetPct: '101.4%' }
             ].map((d, i) => (
-              <div key={d.code} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
-                <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-slate-800 text-amber-400 font-mono font-bold text-xs flex items-center justify-center">
+              <div key={d.code} className="flex items-center justify-between py-2.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-5 h-5 rounded-sm bg-[#EFECE3] border border-[#D8D1C2] text-[#17191C] font-mono font-semibold text-[11px] flex items-center justify-center">
                     {i + 1}
                   </span>
                   <div>
-                    <div className="text-xs font-bold text-white">{d.district}</div>
-                    <div className="text-[10px] text-slate-400">{d.collected}</div>
+                    <div className="text-xs font-semibold text-[#17191C]">{d.district}</div>
+                    <div className="text-[11px] font-mono text-[#666E77]">{d.collected}</div>
                   </div>
                 </div>
-                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono font-bold text-xs">
+                <span className="px-2 py-0.5 rounded-sm bg-[#EDF6F1] border border-[#BBD9CA] text-[#184E3B] font-mono font-semibold text-xs">
                   {d.targetPct}
                 </span>
               </div>

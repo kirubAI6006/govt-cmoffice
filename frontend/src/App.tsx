@@ -6,7 +6,6 @@ import { ExecutiveActionManagement } from './components/ExecutiveActionManagemen
 import { ExplorePlatform } from './components/ExplorePlatform';
 import { GovernmentHierarchyDirectory } from './components/GovernmentHierarchyDirectory';
 import { GovernmentChatPlatform } from './components/GovernmentChatPlatform';
-import { ExecutiveMeetingWorkspace } from './components/ExecutiveMeetingWorkspace';
 import { ExecutiveCalendarView } from './components/ExecutiveCalendarView';
 import { EnterpriseKnowledgeHub } from './components/EnterpriseKnowledgeHub';
 import { DistrictHeatmapGrid } from './components/DistrictHeatmapGrid';
@@ -14,9 +13,7 @@ import { TamilNaduInteractiveMap } from './components/TamilNaduInteractiveMap';
 import { FlagshipSchemesTracker } from './components/FlagshipSchemesTracker';
 import { RevenueAnalyticsView } from './components/RevenueAnalyticsView';
 import { GrievanceSlaAnalytics } from './components/GrievanceSlaAnalytics';
-import { HealthDomainView } from './components/HealthDomainView';
 import { PoliceDomainView } from './components/PoliceDomainView';
-import { WaterAgriDomainView } from './components/WaterAgriDomainView';
 import { FraudAuditDomainView } from './components/FraudAuditDomainView';
 import { ChiefSecretaryCockpit } from './components/ChiefSecretaryCockpit';
 import { CollectorCommandView } from './components/CollectorCommandView';
@@ -27,7 +24,7 @@ import { AIAgentsStatusView } from './components/admin/AIAgentsStatusView';
 import { RiskIntelligenceView } from './components/admin/RiskIntelligenceView';
 import { UsersRolesView } from './components/admin/UsersRolesView';
 import { ModalWrapper, StatCard } from './components/common';
-import { useAuthStore } from './stores/authStore';
+import { useAuthStore, getRouteFromLocation } from './stores/authStore';
 import {
   ExecutiveBriefing,
   MyActionsToday,
@@ -40,7 +37,7 @@ import {
   MASTER_DISTRICTS,
   MASTER_FLAGSHIP_SCHEMES
 } from './data/governanceData';
-import { Sparkles, X, Building2, MapPin, Layers } from 'lucide-react';
+import { Building2, Terminal } from 'lucide-react';
 
 export const App: React.FC = () => {
   const {
@@ -59,23 +56,35 @@ export const App: React.FC = () => {
   const [districts, setDistricts] = useState<District[]>(MASTER_DISTRICTS);
   const [schemes, setSchemes] = useState<FlagshipScheme[]>(MASTER_FLAGSHIP_SCHEMES);
   const [briefing, setBriefing] = useState<ExecutiveBriefing | null>(null);
-  const [actionsToday, setActionsToday] = useState<MyActionsToday | null>(null);
+  const [actionsToday] = useState<MyActionsToday | null>(null);
 
-  // Sync hash routing on window location change
+  // Global Cmd+K / Ctrl+K shortcut for Briefing Desk
   useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash.replace(/^#\/?/, '') || 'cm-command';
-      if (hash !== currentRoute) {
-        setCurrentRoute(hash);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCopilotOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Sync pathname and hash routing on browser navigation
+  useEffect(() => {
+    const syncRoute = () => {
+      const next = getRouteFromLocation();
+      if (next !== currentRoute) {
+        setCurrentRoute(next);
       }
     };
 
-    window.addEventListener('hashchange', handleHashChange);
-    if (window.location.hash) {
-      handleHashChange();
-    }
-
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('hashchange', syncRoute);
+    window.addEventListener('popstate', syncRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncRoute);
+      window.removeEventListener('popstate', syncRoute);
+    };
   }, [currentRoute, setCurrentRoute]);
 
   // Fetch initial briefing & dynamic data
@@ -105,14 +114,14 @@ export const App: React.FC = () => {
     setCopilotOpen(true);
   };
 
-  const handleExecuteDirective = (action: ActionRecommendation) => {
+  const handleExecuteDirective = (_action: ActionRecommendation) => {
     setCopilotOpen(false);
     setCurrentRoute('action-tracker');
   };
 
   return (
-    <div className="min-h-screen bg-[#07090e] text-slate-100 flex flex-col font-sans selection:bg-amber-400 selection:text-slate-950">
-      {/* 1. Left Collapsible Navigation Sidebar */}
+    <div className="min-h-screen bg-[#F6F4EE] text-[#17191C] flex flex-col font-sans">
+      {/* 1. Sovereign Forest Left Navigation Sidebar */}
       <ExecutiveSidebar
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
@@ -121,19 +130,17 @@ export const App: React.FC = () => {
 
       {/* 2. Main Content Wrapper */}
       <div
-        className={`flex-1 flex flex-col transition-all duration-300 ${
-          sidebarCollapsed ? 'lg:ml-18' : 'lg:ml-72'
+        className={`flex-1 flex flex-col transition-all duration-200 ${
+          sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'
         }`}
       >
-        {/* Minimal Executive Top Header */}
         <ExecutiveHeader
           onToggleMobileMenu={() => setMobileSidebarOpen(!mobileSidebarOpen)}
           onOpenCopilot={handleOpenCopilot}
         />
 
         {/* Dynamic Route Content */}
-        <main className="flex-1 p-3 sm:p-6 max-w-7xl w-full mx-auto">
-          {/* Executive Office Routes */}
+        <main className="ledger-main flex-1 px-4 py-5 sm:px-8 sm:py-7 max-w-[1360px] w-full mx-auto">
           {(currentRoute === 'cm-command' ||
             currentRoute === '' ||
             currentRoute === 'todays-briefing') && (
@@ -155,7 +162,6 @@ export const App: React.FC = () => {
 
           {currentRoute === 'explore' && <ExplorePlatform />}
 
-          {/* Government Intelligence & Directory */}
           {(currentRoute === 'directory' ||
             currentRoute === 'ministers-mlas' ||
             currentRoute === 'civil-services' ||
@@ -164,49 +170,72 @@ export const App: React.FC = () => {
             <GovernmentHierarchyDirectory onOpenCopilot={handleOpenCopilot} />
           )}
 
-          {(currentRoute === 'ministries' || currentRoute === 'departments' || currentRoute === 'sub-departments') && (
-            <div className="space-y-6 animate-in fade-in duration-200">
-              <div className="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-slate-700 p-6">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1">
-                  <Building2 className="w-4 h-4" />
-                  <span>State Ministries & Secretariat Departments</span>
+          {(currentRoute === 'ministries' ||
+            currentRoute === 'departments' ||
+            currentRoute === 'sub-departments') && (
+            <div className="space-y-6">
+              <div className="border-b border-[#DDD7C8] pb-5">
+                <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[#A66E1A] mb-1.5">
+                  <Building2 className="w-3.5 h-3.5" />
+                  <span>Secretariat Allocation Register</span>
                 </div>
-                <h1 className="text-2xl font-extrabold text-white">Government Departments & Portfolio Allocations</h1>
-                <p className="text-xs text-slate-300 mt-1">
-                  Secretariat administrative control, budget allocations, expenditure rates, and responsible Secretaries.
+                <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#17191C] tracking-tight">
+                  State Ministries & Secretariat Departments
+                </h1>
+                <p className="text-sm text-[#4A5159] mt-1 max-w-2xl">
+                  Administrative control, annual budget allocations, expenditure velocity, and accountable Secretaries to Government.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {TN_DEPARTMENTS.map((dept) => (
-                  <div key={dept.code} className="glass-card rounded-2xl border border-slate-800 p-5 space-y-3">
+                  <div
+                    key={dept.code}
+                    className="dossier-card rounded p-5 space-y-3"
+                  >
                     <div className="flex items-center justify-between">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-amber-400">
+                      <span className="px-2 py-0.5 rounded-sm text-[11px] font-mono font-semibold bg-[#EFECE3] text-[#17191C] border border-[#D8D1C2]">
                         {dept.code}
                       </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        dept.status === 'EXCELLENT' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
-                      }`}>
+                      <span
+                        className={`px-2 py-0.5 rounded-sm text-[10px] font-mono font-semibold uppercase tracking-wider border ${
+                          dept.status === 'EXCELLENT'
+                            ? 'bg-[#EDF6F1] text-[#184E3B] border-[#BBD9CA]'
+                            : 'bg-[#FBF4E6] text-[#8C5810] border-[#E5D2AE]'
+                        }`}
+                      >
                         {dept.status}
                       </span>
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-white">{isTa ? dept.nameTa : dept.nameEn}</h3>
-                      <div className="text-xs text-slate-400 mt-0.5">Minister: <span className="text-slate-200 font-medium">{dept.ministerEn}</span></div>
-                      <div className="text-xs text-slate-400">Secretary: <span className="text-slate-200 font-medium">{dept.secretaryEn}</span></div>
+                      <h3 className="font-editorial text-base font-semibold text-[#17191C]">
+                        {isTa ? dept.nameTa : dept.nameEn}
+                      </h3>
+                      <div className="text-xs text-[#4A5159] mt-1">
+                        Minister: <span className="text-[#17191C] font-medium">{dept.ministerEn}</span>
+                      </div>
+                      <div className="text-xs text-[#4A5159]">
+                        Secretary: <span className="text-[#17191C] font-medium">{dept.secretaryEn}</span>
+                      </div>
                     </div>
-                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-[11px] font-mono">
+                    <div className="grid grid-cols-3 gap-3 pt-3 border-t border-[#EAE4D7] text-xs">
                       <div>
-                        <div className="text-[10px] text-slate-400 font-sans">Budget</div>
-                        <div className="text-white font-bold">₹{dept.budgetCr.toLocaleString()} Cr</div>
+                        <div className="text-[10px] uppercase tracking-wider text-[#666E77]">Budget</div>
+                        <div className="font-mono font-semibold text-[#17191C] mt-0.5">
+                          ₹{dept.budgetCr.toLocaleString()} Cr
+                        </div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-slate-400 font-sans">Spend %</div>
-                        <div className="text-emerald-400 font-bold">{dept.spendPct}%</div>
+                        <div className="text-[10px] uppercase tracking-wider text-[#666E77]">Spend</div>
+                        <div className="font-mono font-semibold text-[#184E3B] mt-0.5">
+                          {dept.spendPct}%
+                        </div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-slate-400 font-sans">Open Issues</div>
-                        <div className="text-rose-400 font-bold">{dept.openIssuesCount}</div>
+                        <div className="text-[10px] uppercase tracking-wider text-[#666E77]">Open Issues</div>
+                        <div className="font-mono font-semibold text-[#9F2B2B] mt-0.5">
+                          {dept.openIssuesCount}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -215,28 +244,26 @@ export const App: React.FC = () => {
             </div>
           )}
 
-          {(currentRoute === 'districts' || currentRoute === 'taluks' || currentRoute === 'constituencies') && (
-            <div className="space-y-6 animate-in fade-in duration-200">
+          {(currentRoute === 'districts' ||
+            currentRoute === 'taluks' ||
+            currentRoute === 'constituencies') && (
+            <div className="space-y-6">
               <DistrictHeatmapGrid districts={districts} onSelectDistrict={(d) => setSelectedDistrict(d)} />
               <TamilNaduInteractiveMap districts={districts} onSelectDistrict={(d) => setSelectedDistrict(d)} />
             </div>
           )}
 
-          {/* Performance & Finance */}
           {currentRoute === 'revenue' && <RevenueAnalyticsView />}
 
-          {(currentRoute === 'expenditure' || currentRoute === 'budget' || currentRoute === 'cost-optimization') && (
-            <RevenueAnalyticsView />
-          )}
+          {(currentRoute === 'expenditure' ||
+            currentRoute === 'budget' ||
+            currentRoute === 'cost-optimization') && <RevenueAnalyticsView />}
 
           {(currentRoute === 'revenue-leakage' ||
             currentRoute === 'fraud-audit' ||
             currentRoute === 'procurement' ||
-            currentRoute === 'audit-findings') && (
-            <FraudAuditDomainView />
-          )}
+            currentRoute === 'audit-findings') && <FraudAuditDomainView />}
 
-          {/* Delivery Monitoring */}
           {currentRoute === 'schemes' && <FlagshipSchemesTracker schemes={schemes} />}
 
           {(currentRoute === 'projects' || currentRoute === 'infrastructure') && (
@@ -249,16 +276,17 @@ export const App: React.FC = () => {
 
           {currentRoute === 'public-safety' && <PoliceDomainView />}
 
-          {/* People & Collaboration */}
           {currentRoute === 'messages' && (
-            <GovernmentChatPlatform onOpenCopilot={handleOpenCopilot} />
+            <GovernmentChatPlatform
+              onOpenCopilot={handleOpenCopilot}
+              onConvertTask={() => setCurrentRoute('action-tracker')}
+            />
           )}
 
           {(currentRoute === 'calendar' || currentRoute === 'review-meetings') && (
             <ExecutiveCalendarView />
           )}
 
-          {/* Knowledge Hub */}
           {(currentRoute === 'knowledge' ||
             currentRoute === 'government-orders' ||
             currentRoute === 'policy-library' ||
@@ -267,9 +295,8 @@ export const App: React.FC = () => {
             <EnterpriseKnowledgeHub onOpenCopilot={handleOpenCopilot} />
           )}
 
-          {/* Role Views */}
           {currentRoute === 'role_view' && (
-            <section className="animate-in fade-in duration-200">
+            <section>
               {activeRole === 'DISTRICT_COLLECTOR' ? (
                 <CollectorCommandView />
               ) : (
@@ -278,7 +305,6 @@ export const App: React.FC = () => {
             </section>
           )}
 
-          {/* Admin, Security & System Routes */}
           {currentRoute === 'audit-logs' && <AuditLogsView />}
           {currentRoute === 'settings' && <SettingsView />}
           {currentRoute === 'ai-agents' && <AIAgentsStatusView />}
@@ -298,11 +324,7 @@ export const App: React.FC = () => {
         >
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <StatCard
-                label="Collector"
-                value={selectedDistrict.collectorName}
-                variant="default"
-              />
+              <StatCard label="Collector" value={selectedDistrict.collectorName} variant="default" />
               <StatCard
                 label="Health Score"
                 value={`${selectedDistrict.performanceScore.toFixed(1)} / 100`}
@@ -326,15 +348,17 @@ export const App: React.FC = () => {
               <button
                 onClick={() => {
                   setSelectedDistrict(null);
-                  handleOpenCopilot(`Analyze district ${selectedDistrict.nameEn} performance and key bottlenecks`);
+                  handleOpenCopilot(
+                    `Analyze district ${selectedDistrict.nameEn} performance and key bottlenecks`
+                  );
                 }}
-                className="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded bg-[#132620] hover:bg-[#1B362D] text-[#FFFDF9] text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Terminal className="w-3.5 h-3.5 text-[#E3B261]" />
                 <span>
                   {isTa
-                    ? `${selectedDistrict.nameTa} AI ஆய்வு`
-                    : `Analyze ${selectedDistrict.nameEn} with Copilot`}
+                    ? `${selectedDistrict.nameTa} ஆய்வு`
+                    : `Briefing on ${selectedDistrict.nameEn}`}
                 </span>
               </button>
             </div>
@@ -342,19 +366,10 @@ export const App: React.FC = () => {
         </ModalWrapper>
       )}
 
-      {/* Floating Chief Minister AI Copilot FAB Button */}
-      <button
-        onClick={() => handleOpenCopilot()}
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2 sm:gap-2.5 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 text-slate-950 font-extrabold text-xs shadow-2xl shadow-amber-500/25 hover:shadow-amber-500/40 hover:scale-105 active:scale-95 transition-all border border-amber-300 cursor-pointer"
-      >
-        <Sparkles className="w-4 h-4 fill-slate-950" />
-        <span>{isTa ? 'முதல்வர் AI ஆலோசகர்' : 'CM AI Copilot'}</span>
-        <span className="w-2 h-2 rounded-full bg-emerald-950 animate-ping" />
-      </button>
-
-      {/* AI Copilot Drawer */}
+      {/* Secretariat Briefing Desk Drawer */}
       <CopilotDrawer
         isOpen={copilotOpen}
+        initialQuery={copilotQuery}
         onClose={() => setCopilotOpen(false)}
         onExecuteDirective={handleExecuteDirective}
       />
